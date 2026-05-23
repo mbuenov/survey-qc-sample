@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QC Workflow for Survey Panel Data — Michelle Bueno Vasquez</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: #1a1a2e;
+      background: #f8f9fa;
+    }
+
+    header {
+      background: #142337;
+      color: #fff;
+      padding: 2.4rem 2rem 2rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.35rem;
+    }
+    header .byline {
+      font-size: 0.9rem;
+      color: #a8c0d6;
+      margin-bottom: 0.2rem;
+    }
+    header .note {
+      font-size: 0.8rem;
+      color: #7a9bb5;
+      font-style: italic;
+    }
+
+    nav {
+      background: #1f4d78;
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #c8dff0;
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.55rem 1.1rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    nav a:hover { background: #142337; color: #fff; }
+
+    main {
+      max-width: 800px;
+      margin: 2.5rem auto;
+      padding: 0 1.2rem 3rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.6rem;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1f4d78;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid #e3ecf5;
+    }
+
+    h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #142337;
+      margin: 1.2rem 0 0.4rem;
+    }
+
+    p { margin-bottom: 0.85rem; }
+    p:last-child { margin-bottom: 0; }
+
+    ul {
+      padding-left: 1.3rem;
+      margin-bottom: 0.85rem;
+    }
+    li { margin-bottom: 0.3rem; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem 1.5rem;
+      font-size: 0.88rem;
+    }
+    .meta-item strong {
+      display: block;
+      color: #1f4d78;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.1rem;
+    }
+
+    code {
+      font-family: "SF Mono", "Fira Mono", "Menlo", monospace;
+      font-size: 0.82rem;
+      background: #f0f4f8;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      color: #2d5a8a;
+    }
+
+    pre {
+      background: #0f1e2d;
+      color: #c9d8e8;
+      font-family: "SF Mono", "Fira Mono", "Menlo", monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      padding: 1.1rem 1.3rem;
+      border-radius: 5px;
+      overflow-x: auto;
+      margin: 0.8rem 0 1rem;
+    }
+    pre .comment { color: #5a8a6a; }
+    pre .fn      { color: #7ec8e3; }
+    pre .str     { color: #c3a96b; }
+    pre .kw      { color: #c586c0; }
+
+    .flag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      margin: 0.1rem 0.2rem 0.1rem 0;
+    }
+    .flag-tool { background: #dce8f5; color: #1a3d6b; }
+
+    .check-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin: 0.8rem 0;
+    }
+    .check-table th {
+      background: #1f4d78;
+      color: #fff;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .check-table td {
+      padding: 0.45rem 0.75rem;
+      border-bottom: 1px solid #e8eef4;
+      vertical-align: top;
+    }
+    .check-table tr:last-child td { border-bottom: none; }
+    .check-table tr:nth-child(even) td { background: #f5f8fc; }
+    .pass { color: #1a5c2a; font-weight: 600; }
+
+    .comm-box {
+      background: #f0f6ff;
+      border-left: 3px solid #1f4d78;
+      padding: 1rem 1.2rem;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.9rem;
+      margin: 0.8rem 0;
+    }
+    .comm-box strong {
+      display: block;
+      color: #1f4d78;
+      margin-bottom: 0.3rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #7a9bb5;
+      padding: 1.5rem;
+    }
+    footer a { color: #7a9bb5; }
+
+    @media (max-width: 600px) {
+      .meta-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QC Workflow for Survey Panel Data</h1>
+  <p class="byline">Michelle Bueno Vasquez &nbsp;|&nbsp; Work Sample</p>
+  <p class="note">All inputs are fully synthetic. No respondent-level, restricted, or project-confidential data are included.</p>
+</header>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#data">Data</a>
+  <a href="#tools">Tools</a>
+  <a href="#problems">Problems Solved</a>
+  <a href="#communication">Communication</a>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <div class="card" id="overview">
+    <h2>Overview</h2>
+    <p>This work sample describes a quality-control workflow I built and ran for a two-wave national political panel survey. The workflow covers the full QC pipeline: duplicate detection, response quality filtering, attention check validation, recode audits, missingness screening, panel attrition tracking, and weighting diagnostics — with each step documented so that findings can be communicated clearly to research and nontechnical stakeholders.</p>
+    <p>The sample uses fully synthetic data that preserves the structure and logic of the original workflow while excluding all restricted inputs.</p>
+  </div>
+
+  <!-- DATA -->
+  <div class="card" id="data">
+    <h2>Data Source</h2>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <strong>Study design</strong>
+        Two-wave national panel survey with embedded survey experiments
+      </div>
+      <div class="meta-item">
+        <strong>Wave 1 (synthetic)</strong>
+        800 records — full cross-section
+      </div>
+      <div class="meta-item">
+        <strong>Wave 2 (synthetic)</strong>
+        401 retained panelists (~50% retention rate)
+      </div>
+      <div class="meta-item">
+        <strong>Sampling frame</strong>
+        Voter-file-linked; stratified by party registration and geography
+      </div>
+      <div class="meta-item">
+        <strong>Experimental conditions</strong>
+        Survey experiments embedded in W1 and W2; treatment and control assignment tracked through full pipeline
+      </div>
+      <div class="meta-item">
+        <strong>Input format</strong>
+        CSV exports with multi-wave variable naming, skip patterns, and derived fields
+      </div>
+    </div>
+
+    <h3>What made this data messy</h3>
+    <ul>
+      <li>Duplicate submissions with partial overlap in response content</li>
+      <li>Variable naming inconsistencies across waves</li>
+      <li>Derived variables that depended on recode logic applied in a specific sequence</li>
+      <li>Attention check items embedded in different positions across waves</li>
+      <li>Treatment assignment variables that needed to survive panel matching without corruption</li>
+      <li>Labelled-class objects from survey packages that behaved differently from bare integer values</li>
+    </ul>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="card" id="tools">
+    <h2>Tools Used</h2>
+
+    <p>
+      <span class="flag flag-tool">R</span>
+      <span class="flag flag-tool">tidyverse</span>
+      <span class="flag flag-tool">haven</span>
+      <span class="flag flag-tool">labelled</span>
+      <span class="flag flag-tool">survey</span>
+      <span class="flag flag-tool">ggplot2</span>
+      <span class="flag flag-tool">gt</span>
+      <span class="flag flag-tool">Quarto</span>
+    </p>
+
+    <h3>What each tool did in the QC pipeline</h3>
+    <ul>
+      <li><code>haven</code> + <code>labelled</code> — import and audit labelled survey variables; compare raw integer values to value labels to catch encoding mismatches before they propagate downstream</li>
+      <li><code>dplyr</code> / <code>tidyverse</code> — duplicate detection, variable construction, recode validation, panel matching, attrition tracking, and stepwise N reporting at each filter stage</li>
+      <li><code>survey</code> — weighting diagnostics, design-weighted summaries, and benchmark comparisons to validate final weights</li>
+      <li><code>ggplot2</code> + <code>gt</code> — diagnostic plots and formatted QC summary tables formatted for stakeholder review</li>
+      <li><code>Quarto</code> — rendered HTML validation report combining code, outputs, and plain-language annotations so the logic is readable without running the scripts</li>
+    </ul>
+
+    <h3>Example: flagging response quality</h3>
+<pre><span class="comment"># Multi-criteria quality filter applied in sequence
+# Each step logs N removed to track sample loss transparently</span>
+qc_flags &lt;- raw_data |&gt;
+  <span class="fn">mutate</span>(
+    <span class="comment"># Flag 1: duplicate IP + near-identical timestamps</span>
+    dup_flag   = <span class="fn">duplicated</span>(<span class="fn">paste</span>(ip_address, <span class="fn">round</span>(duration_sec / 60))),
+
+    <span class="comment"># Flag 2: response duration below minimum threshold</span>
+    speed_flag = duration_sec &lt; 120,
+
+    <span class="comment"># Flag 3: failed attention check(s)</span>
+    attn_flag  = attn_check_1 != <span class="str">"correct_response"</span> |
+                 attn_check_2 != <span class="str">"correct_response"</span>,
+
+    <span class="comment"># Composite: any flag triggers review</span>
+    any_flag   = dup_flag | speed_flag | attn_flag
+  )
+
+<span class="comment"># Report N at each filter stage</span>
+qc_flags |&gt;
+  <span class="fn">summarise</span>(
+    n_total    = <span class="fn">n</span>(),
+    n_dup      = <span class="fn">sum</span>(dup_flag),
+    n_speed    = <span class="fn">sum</span>(speed_flag),
+    n_attn     = <span class="fn">sum</span>(attn_flag),
+    n_any_flag = <span class="fn">sum</span>(any_flag),
+    n_retained = <span class="fn">sum</span>(!any_flag)
+  )</pre>
+
+    <h3>Example: auditing recode logic against raw values</h3>
+<pre><span class="comment"># Audit: do value labels match underlying integer codes?
+# Common failure mode: haven imports labels that diverge from recode assumptions</span>
+recode_audit &lt;- clean_data |&gt;
+  <span class="fn">mutate</span>(
+    pid_raw    = <span class="fn">as.integer</span>(pid3),
+    pid_label  = <span class="fn">as.character</span>(<span class="fn">as_factor</span>(pid3)),
+    pid_recode = <span class="fn">case_when</span>(
+      pid_raw == 1 ~ <span class="str">"Democrat"</span>,
+      pid_raw == 2 ~ <span class="str">"Republican"</span>,
+      pid_raw == 3 ~ <span class="str">"Independent"</span>,
+      <span class="kw">.default</span>     = <span class="str">"Other/Missing"</span>
+    ),
+    <span class="comment"># Flag any row where label and recode disagree</span>
+    recode_mismatch = pid_label != pid_recode
+  )
+
+<span class="comment"># Hard stop: zero mismatches expected before proceeding</span>
+<span class="fn">stopifnot</span>(<span class="fn">sum</span>(recode_audit$recode_mismatch) == 0)</pre>
+  </div>
+
+  <!-- PROBLEMS SOLVED -->
+  <div class="card" id="problems">
+    <h2>Problems Solved</h2>
+
+    <table class="check-table">
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>What it caught</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Duplicate detection (IP + duration)</td>
+          <td>Flagged submissions from the same device within a narrow time window</td>
+          <td class="pass">✓ Resolved — tiered removal with documentation</td>
+        </tr>
+        <tr>
+          <td>Speed filter (&lt;120 sec)</td>
+          <td>Identified responses too fast to reflect genuine engagement</td>
+          <td class="pass">✓ Resolved — removed from analytic sample, logged</td>
+        </tr>
+        <tr>
+          <td>Attention check validation</td>
+          <td>Tracked pass/fail rates by wave and experimental condition</td>
+          <td class="pass">✓ Passed — no differential attrition by condition</td>
+        </tr>
+        <tr>
+          <td>Party-ID recode audit (10 strict checks)</td>
+          <td>Compared raw integer values, value labels, and recode outputs for all party identification variables</td>
+          <td class="pass">✓ Passed — 0 mismatches across 10 checks</td>
+        </tr>
+        <tr>
+          <td>Treatment assignment integrity</td>
+          <td>Verified experimental condition variables were preserved correctly through panel matching and wave merges</td>
+          <td class="pass">✓ Confirmed — treatment/control N balanced as designed</td>
+        </tr>
+        <tr>
+          <td>High-missingness screening</td>
+          <td>Screened all key variables for unexpected missing rates above threshold</td>
+          <td class="pass">✓ Passed — 0 unexpected high-missingness fields</td>
+        </tr>
+        <tr>
+          <td>Panel retention tracking (W1→W2)</td>
+          <td>Documented which respondents returned, by key subgroups</td>
+          <td class="pass">✓ ~50% retention; attrition patterns documented</td>
+        </tr>
+        <tr>
+          <td>Weighting diagnostic validation</td>
+          <td>Checked W1 and W2 final weights against benchmark distributions; flagged extreme weights for trimming review</td>
+          <td class="pass">✓ All 800 W1 and 401 W2 weights validated</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>The problem that required judgment, not just code</h3>
+    <p>The recode audit revealed that one party identification variable had been imported with value labels using slightly different capitalization than the recode logic assumed. This produced no error — R ran cleanly — but it created a silent mismatch where downstream cross-tabulations would have assigned a small group of respondents to a catch-all "Other" category instead of their correct party group.</p>
+    <p>Catching this required reading the raw integer values, the value labels as stored in the <code>labelled</code> object, and the downstream recode logic together — not trusting any one in isolation. The fix was two lines of code. Finding it took careful audit work across three representations of the same variable.</p>
+  </div>
+
+  <!-- COMMUNICATION -->
+  <div class="card" id="communication">
+    <h2>Stakeholder Communication Strategy</h2>
+
+    <p>QC findings are only useful if they reach the people who can act on them. My communication approach varies by audience and decision type.</p>
+
+    <h3>For senior researchers / PIs</h3>
+    <div class="comm-box">
+      <strong>Format</strong>
+      Short written memo (1–2 pages): problem statement, evidence, recommended fix, and confirmation after resolution. No raw code unless requested.
+    </div>
+    <p>When I found the value-label mismatch in the party-ID variable, I wrote a memo explaining what the raw data showed, what the recode assumed, where the disagreement was, what would have happened if it had gone undetected, and what I changed. The PI approved the fix in a single exchange.</p>
+
+    <h3>For research team / future replicators</h3>
+    <div class="comm-box">
+      <strong>Format</strong>
+      Rendered Quarto HTML report — code, outputs, and plain-language section headers combined so the logic is readable without running the scripts.
+    </div>
+    <p>The rendered report includes N at each QC filter stage, diagnostic tables for each check, inline notes explaining non-obvious decisions, and a summary section stating what passed, what was fixed, and what required judgment calls.</p>
+
+    <h3>For nontechnical stakeholders</h3>
+    <div class="comm-box">
+      <strong>Format</strong>
+      Plain-language summary: what the data showed, what was flagged, what changed, and what to watch for going forward. No jargon, no code references.
+    </div>
+    <p>The goal is to give stakeholders enough information to make a decision — adjust a protocol, follow up on specific cases, document a known issue — without requiring them to read a validation report.</p>
+
+    <h3>Core principle</h3>
+    <p>Data problems are not all the same. Some flags are true errors. Some are survey artifacts. Some require a judgment call. My memos and documentation distinguish these categories explicitly — so that whoever receives the finding knows not just what the data says, but what to do about it.</p>
+  </div>
+
+</main>
+
+<footer>
+  Michelle Bueno Vasquez &nbsp;|&nbsp;
+  <a href="https://michellebuenovasquez.com">michellebuenovasquez.com</a>
+  &nbsp;|&nbsp; All data in this sample is fully synthetic.
+</footer>
+
+</body>
+</html>
